@@ -1,0 +1,36 @@
+# Earnings flash (Telegram)
+# Manuell starten: GitHub > Actions > "Earnings flash (Telegram)" > Run workflow
+# Zeiten: siehe config/settings.yaml. GitHub-Cron läuft in UTC, darum je eine Zeile für Winter- und Sommerzeit;
+# das Programm prüft selbst, welche Zeile gerade gilt. Neu berechnen: python -m briefing crons
+name: "Earnings flash (Telegram)"
+
+on:
+  schedule:
+    - cron: '8 6 * * 1-5'   # 07:08 Winterzeit
+    - cron: '30 6 * * 1-5'   # 07:30 Winterzeit (Reserve)
+    - cron: '8 5 * * 1-5'   # 07:08 Sommerzeit
+    - cron: '30 5 * * 1-5'   # 07:30 Sommerzeit (Reserve)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test = Testlauf (markiert als TEST), now = echte Ausgabe sofort"
+        type: choice
+        options: [test, now]
+        default: test
+
+concurrency:
+  group: flash
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  pipeline:
+    uses: ./.github/workflows/_pipeline.yml
+    with:
+      job: flash
+      mode: ${{ github.event_name == 'schedule' && 'scheduled' || inputs.mode }}
+    secrets: inherit

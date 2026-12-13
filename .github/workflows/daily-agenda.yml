@@ -1,0 +1,36 @@
+# Daily agenda (Telegram)
+# Manuell starten: GitHub > Actions > "Daily agenda (Telegram)" > Run workflow
+# Zeiten: siehe config/settings.yaml. GitHub-Cron läuft in UTC, darum je eine Zeile für Winter- und Sommerzeit;
+# das Programm prüft selbst, welche Zeile gerade gilt. Neu berechnen: python -m briefing crons
+name: "Daily agenda (Telegram)"
+
+on:
+  schedule:
+    - cron: '15 5 * * 1-5'   # 06:15 Winterzeit
+    - cron: '40 5 * * 1-5'   # 06:40 Winterzeit (Reserve)
+    - cron: '15 4 * * 1-5'   # 06:15 Sommerzeit
+    - cron: '40 4 * * 1-5'   # 06:40 Sommerzeit (Reserve)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test = Testlauf (markiert als TEST), now = echte Ausgabe sofort"
+        type: choice
+        options: [test, now]
+        default: test
+
+concurrency:
+  group: agenda
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  pipeline:
+    uses: ./.github/workflows/_pipeline.yml
+    with:
+      job: agenda
+      mode: ${{ github.event_name == 'schedule' && 'scheduled' || inputs.mode }}
+    secrets: inherit

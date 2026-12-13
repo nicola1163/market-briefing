@@ -1,0 +1,128 @@
+# =====================================================================
+#  Märkte und Titel. Ticker-Symbole wie bei Yahoo Finance (Schweizer Aktien mit ".SW").
+#  Zusammensetzung SMI/SMIM: Stand nach der Indexüberprüfung September 2026.
+#  SIX überprüft die Indizes jährlich im September: dann diese Liste kontrollieren.
+#  Prüfen, ob ein Ticker funktioniert:  python -m briefing check-tickers
+# =====================================================================
+
+smi:
+  NOVN.SW: Novartis
+  ROP.SW: Roche
+  NESN.SW: Nestlé
+  ABBN.SW: ABB
+  UBSG.SW: UBS
+  CFR.SW: Richemont
+  ZURN.SW: Zurich Insurance
+  HOLN.SW: Holcim
+  SREN.SW: Swiss Re
+  LONN.SW: Lonza
+  SDZ.SW: Sandoz
+  GIVN.SW: Givaudan
+  ALC.SW: Alcon
+  SIKA.SW: Sika
+  AMRZ.SW: Amrize
+  SLHN.SW: Swiss Life
+  GALD.SW: Galderma
+  GEBN.SW: Geberit
+  PGHN.SW: Partners Group
+  LOGN.SW: Logitech
+
+smim:
+  ACLN.SW: Accelleron
+  ADEN.SW: Adecco
+  AVOL.SW: Avolta
+  BARN.SW: Barry Callebaut
+  BEAN.SW: Belimo
+  CLN.SW: Clariant
+  EMSN.SW: EMS-Chemie
+  FHZN.SW: Flughafen Zürich
+  GALE.SW: Galenica
+  GF.SW: Georg Fischer
+  HBAN.SW: Helvetia Baloise
+  BAER.SW: Julius Bär
+  KNIN.SW: Kühne+Nagel
+  LISP.SW: Lindt & Sprüngli (PS)
+  PSPN.SW: PSP Swiss Property
+  RO.SW: Roche (bearer)
+  SCHP.SW: Schindler (PS)
+  SGSN.SW: SGS
+  SIGN.SW: SIG Group
+  SOON.SW: Sonova
+  STMN.SW: Straumann
+  SUNN.SW: Sunrise
+  SQN.SW: Swissquote
+  UHR.SW: Swatch Group
+  SPSN.SW: Swiss Prime Site
+  SCMN.SW: Swisscom
+  TEMN.SW: Temenos
+  VACN.SW: VAT Group
+
+# Indizes Schweiz
+swiss_indices:
+  ^SSMI: SMI
+  ^SSHI: SPI
+
+# Weitere Märkte (kurz behandelt)
+global_indices:
+  ^GSPC: S&P 500
+  ^IXIC: Nasdaq Composite
+  ^GDAXI: DAX
+  ^STOXX50E: Euro Stoxx 50
+  ^N225: Nikkei 225
+  ^HSI: Hang Seng
+
+futures:
+  ES=F: S&P 500 futures
+  NQ=F: Nasdaq 100 futures
+
+fx:
+  CHF=X: USD/CHF
+  EURCHF=X: EUR/CHF
+  EURUSD=X: EUR/USD
+
+commodities:
+  GC=F: Gold (USD/oz)
+  BZ=F: Brent (USD/bbl)
+
+crypto:
+  BTC-USD: Bitcoin (USD)
+
+# Renditen 10 Jahre. US via yfinance, Schweiz via CNBC-Kursseite (kostenlos, ohne Login).
+rates:
+  yfinance:
+    ^TNX: US 10Y Treasury yield (%)
+  cnbc:
+    CH10Y-CH: Swiss 10Y Confederation yield (%)
+
+# Grosse US- und EU-Titel, deren Quartalszahlen im Kalender erscheinen sollen
+earnings_watch_us:
+  AAPL: Apple
+  MSFT: Microsoft
+  NVDA: Nvidia
+  AMZN: Amazon
+  GOOGL: Alphabet
+  META: Meta
+  TSLA: Tesla
+  AVGO: Broadcom
+  LLY: Eli Lilly
+  JPM: JPMorgan Chase
+  GS: Goldman Sachs
+  V: Visa
+  WMT: Walmart
+  NFLX: Netflix
+  ORCL: Oracle
+  BAC: Bank of America
+
+earnings_watch_eu:
+  ASML.AS: ASML
+  SAP.DE: SAP
+  MC.PA: LVMH
+  NOVO-B.CO: Novo Nordisk
+  SIE.DE: Siemens
+  ALV.DE: Allianz
+  AZN.L: AstraZeneca
+  SHEL.L: Shell
+  HSBA.L: HSBC
+  OR.PA: L'Oréal
+  TTE.PA: TotalEnergies
+  SAN.PA: Sanofi

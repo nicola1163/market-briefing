@@ -1,0 +1,107 @@
+# Gemeinsamer Ablauf für alle Ausgaben. Wird von den anderen Workflow-Dateien aufgerufen.
+name: _pipeline
+
+on:
+  workflow_call:
+    inputs:
+      job:
+        type: string
+        required: true
+      mode:
+        type: string
+        default: scheduled
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    outputs:
+      deploy: ${{ steps.run.outputs.deploy }}
+    env:
+      EVENT_NAME: ${{ github.event_name }}
+      EVENT_SCHEDULE: ${{ github.event.schedule }}
+      BRIEFING_MODE: ${{ inputs.mode }}
+      SCHEDULE_ENABLED: ${{ vars.SCHEDULE_ENABLED }}
+      PAGES_URL: ${{ vars.PAGES_URL }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: Should this run proceed?
+        id: check
+        run: python -m briefing check ${{ inputs.job }}
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.proceed == 'true'
+        with:
+          node-version: "22"
+
+      - name: Install Claude Code
+        if: steps.check.outputs.proceed == 'true'
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Run ${{ inputs.job }}
+        id: run
+        if: steps.check.outputs.proceed == 'true'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          DISABLE_AUTOUPDATER: "1"
+        run: python -m briefing run ${{ inputs.job }}
+
+      - name: Keep files of this run (for troubleshooting, 7 days)
+        if: always() && steps.check.outputs.proceed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-files-${{ inputs.job }}
+          path: |
+            work/
+            out/*.txt
+            out/*.html
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Prepare website (podcast feed)
+        if: steps.run.outputs.deploy == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: run
+    if: needs.run.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+    steps:
+      - name: Publish podcast feed on GitHub Pages
+        uses: actions/deploy-pages@v4
+
+  alert:
+    needs: [run, deploy]
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send warning via Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=⚠️ Market briefing: '${{ inputs.job }}' failed. Details: ${RUN_URL}" \
+            > /dev/null

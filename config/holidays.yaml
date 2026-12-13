@@ -1,0 +1,28 @@
+# =====================================================================
+#  SIX-Börsenfeiertage (an diesen Tagen: keine Podcasts, nur kurze Telegram-Info)
+#  Die Regeln unten decken die üblichen SIX-Feiertage ab (Ostern wird automatisch berechnet).
+#  Bitte einmal pro Jahr mit dem offiziellen SIX-Handelskalender abgleichen:
+#  https://www.six-group.com/en/products-services/the-swiss-stock-exchange/market-data/news-tools/trading-currency-holiday-calendar.html
+# =====================================================================
+
+fixed:            # Monat-Tag
+  "01-01": New Year's Day
+  "01-02": Berchtold's Day
+  "05-01": Labour Day
+  "08-01": Swiss National Day
+  "12-24": Christmas Eve
+  "12-25": Christmas Day
+  "12-26": St. Stephen's Day
+  "12-31": New Year's Eve
+
+easter_offsets:   # Tage relativ zum Ostersonntag
+  -2: Good Friday
+  1: Easter Monday
+  39: Ascension Day
+  50: Whit Monday
+
+# Zusätzliche Schliesstage (Format JJJJ-MM-TT: Name)
+extra: {}
+
+# Tage, die laut Regeln oben geschlossen wären, an denen SIX aber handelt
+remove: []

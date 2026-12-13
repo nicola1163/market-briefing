@@ -1,0 +1,86 @@
+# =====================================================================
+#  Haupteinstellungen – hier passen Sie Stimme, Länge, Zeiten usw. an.
+#  Nach jeder Änderung: Datei speichern, committen, pushen. Fertig.
+# =====================================================================
+
+timezone: Europe/Zurich
+
+# ---------------------------------------------------------------------
+# Claude (Recherche und Skript). Läuft mit Ihrem Claude-Abo.
+#   model: "sonnet" (schnell, schont Ihr Nutzungslimit) oder "opus" (gründlicher)
+# ---------------------------------------------------------------------
+claude:
+  model: sonnet
+  timeout_minutes: 25        # Abbruch, falls Claude hängt
+
+# ---------------------------------------------------------------------
+# Stimme (edge-tts). Alle Stimmen anzeigen:  edge-tts --list-voices | grep en-
+#   Beispiele: en-GB-RyanNeural (britisch, männlich), en-GB-SoniaNeural (britisch, weiblich),
+#              en-US-AndrewNeural, en-US-AvaNeural, en-GB-ThomasNeural
+#   rate:  "+0%" normal, "-5%" etwas langsamer, "+5%" etwas schneller
+# ---------------------------------------------------------------------
+voice:
+  name: en-GB-RyanNeural
+  rate: "+0%"
+  pitch: "+0Hz"
+
+# ---------------------------------------------------------------------
+# Podcast
+#   Länge: ca. 135-145 gesprochene Wörter pro Minute -> 725 Wörter ≈ 5 Minuten
+# ---------------------------------------------------------------------
+podcast:
+  words_min: 700
+  words_max: 750
+  keep_episodes: 20
+  title: "Swiss Market Briefing"
+  subtitle: "SMI-focused morning and evening market briefings"
+  description: >-
+    Private daily market briefings with a focus on the Swiss equity market (SMI, SMIM),
+    plus a short look at global markets, currencies, rates and commodities.
+    Automatically generated from public data sources. For information only;
+    not investment advice.
+  author: "Swiss Market Briefing"
+  language: en
+  category: Business
+  subcategory: Investing
+
+# ---------------------------------------------------------------------
+# Zeitplan (Schweizer Zeit). "slots" = geplante Startzeiten (Haupt- und Reservelauf).
+# publish_at = Zeitpunkt, an dem Folge/Nachricht veröffentlicht wird.
+# WICHTIG: Wenn Sie slots ändern, müssen die cron-Zeilen in .github/workflows/
+# angepasst werden. Der Befehl  python -m briefing crons  druckt sie Ihnen aus.
+# ---------------------------------------------------------------------
+schedule:
+  morning: {days: "mon-fri", slots: ["06:10", "06:35"], publish_at: "07:00"}
+  evening: {days: "mon-fri", slots: ["18:10", "18:35"], publish_at: "19:00"}
+  agenda:  {days: "mon-fri", slots: ["06:15", "06:40"], publish_at: "07:00"}
+  weekly:  {days: "sun",     slots: ["18:15", "18:40"], publish_at: "19:00"}
+  flash:   {days: "mon-fri", slots: ["07:08", "07:30"], publish_at: null}
+
+# ---------------------------------------------------------------------
+# Auffällige Kursbewegungen
+#   z = Tagesbewegung / übliche Tagesschwankung (20-Tage-Volatilität).
+#   Ab |z| >= 2 gilt eine Bewegung als auffällig (Hinweis für Claude, keine starre Regel).
+# ---------------------------------------------------------------------
+movers:
+  vol_window_days: 20
+  z_flag: 2.0
+  top_n: 3                  # Top-Gewinner/-Verlierer im SMI immer mitliefern
+
+# ---------------------------------------------------------------------
+# Zahlen-Flash um ca. 07:15 (Quartalszahlen von SMI/SMIM-Firmen)
+#   enabled: false schaltet ihn ganz aus
+#   always_check: true = Claude sucht jeden Werktag, auch wenn kein Termin bekannt ist
+#                 (kostet mehr Nutzung Ihres Claude-Abos)
+# ---------------------------------------------------------------------
+flash:
+  enabled: true
+  always_check: false
+
+# ---------------------------------------------------------------------
+# News-Zeitfenster (Stunden zurück), die an Claude übergeben werden
+# ---------------------------------------------------------------------
+news:
+  morning_hours_back: 15
+  evening_hours_back: 12
+  max_items_per_feed: 40

@@ -1,0 +1,27 @@
+# =====================================================================
+#  Kostenlose News-Quellen (RSS). Nur frei zugängliche Inhalte, keine Paywall-Umgehung.
+#  Einen Feed hinzufügen: neue Zeile mit Name und URL. Entfernen: Zeile löschen.
+# =====================================================================
+
+rss:
+  finews.ch: "https://www.finews.ch/news?format=feed&type=rss"
+  cash.ch: "https://www.cash.ch/rss"
+  NZZ Wirtschaft: "https://www.nzz.ch/wirtschaft.rss"
+
+# Yahoo Finance Schlagzeilen pro Titel ({ticker} wird ersetzt).
+# Wird für alle SMI-Titel und für auffällige SMIM-Titel abgefragt.
+yahoo_ticker_rss: "https://feeds.finance.yahoo.com/rss/2.0/headline?s={ticker}&region=US&lang=en-US"
+
+# Offizielle Terminkalender, die Claude für Zinsentscheide/Reden prüft
+official_calendars:
+  SNB: "https://www.snb.ch/en/services-events/digital-services/event-schedule"
+  ECB: "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+  Fed: "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+  BoE: "https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates"
+  BoJ: "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm"
+
+# Wirtschaftskalender (Forex Factory, kostenloser Wochen-Export, Zeiten werden in Schweizer Zeit umgerechnet)
+econ_calendar_url: "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
+econ_countries: ["CHF", "EUR", "USD", "GBP", "JPY", "CNY"]
+# Für diese Länder nur Ereignisse mit hoher Wichtigkeit ("High"):
+econ_high_only: ["GBP", "JPY", "CNY"]

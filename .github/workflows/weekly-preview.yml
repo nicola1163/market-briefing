@@ -1,0 +1,36 @@
+# Weekly preview (Telegram)
+# Manuell starten: GitHub > Actions > "Weekly preview (Telegram)" > Run workflow
+# Zeiten: siehe config/settings.yaml. GitHub-Cron läuft in UTC, darum je eine Zeile für Winter- und Sommerzeit;
+# das Programm prüft selbst, welche Zeile gerade gilt. Neu berechnen: python -m briefing crons
+name: "Weekly preview (Telegram)"
+
+on:
+  schedule:
+    - cron: '15 17 * * 0'   # So 18:15 Winterzeit
+    - cron: '40 17 * * 0'   # So 18:40 Winterzeit (Reserve)
+    - cron: '15 16 * * 0'   # So 18:15 Sommerzeit
+    - cron: '40 16 * * 0'   # So 18:40 Sommerzeit (Reserve)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test = Testlauf (markiert als TEST), now = echte Ausgabe sofort"
+        type: choice
+        options: [test, now]
+        default: test
+
+concurrency:
+  group: weekly
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  pipeline:
+    uses: ./.github/workflows/_pipeline.yml
+    with:
+      job: weekly
+      mode: ${{ github.event_name == 'schedule' && 'scheduled' || inputs.mode }}
+    secrets: inherit

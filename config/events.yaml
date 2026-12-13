@@ -1,0 +1,12 @@
+# =====================================================================
+#  Eigene Termine (optional). Werden in Agenda, Wochenvorschau und Podcast berücksichtigt.
+#  Nützlich für Generalversammlungen oder Termine, die automatisch nicht gefunden werden.
+#  Format:
+#   - date: 2027-03-10
+#     time: "07:00"          # optional, Schweizer Zeit
+#     title: "Nestlé AGM"
+#     category: agm          # agm | earnings | central_bank | data | other
+#     flash: true            # optional: Zahlen-Flash um ca. 07:15 auslösen (bei earnings)
+# =====================================================================
+
+events: []

@@ -1,0 +1,36 @@
+# Morning podcast
+# Manuell starten: GitHub > Actions > "Morning podcast" > Run workflow
+# Zeiten: siehe config/settings.yaml. GitHub-Cron läuft in UTC, darum je eine Zeile für Winter- und Sommerzeit;
+# das Programm prüft selbst, welche Zeile gerade gilt. Neu berechnen: python -m briefing crons
+name: "Morning podcast"
+
+on:
+  schedule:
+    - cron: '10 5 * * 1-5'   # 06:10 Winterzeit
+    - cron: '35 5 * * 1-5'   # 06:35 Winterzeit (Reserve)
+    - cron: '10 4 * * 1-5'   # 06:10 Sommerzeit
+    - cron: '35 4 * * 1-5'   # 06:35 Sommerzeit (Reserve)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test = Testlauf (markiert als TEST), now = echte Ausgabe sofort"
+        type: choice
+        options: [test, now]
+        default: test
+
+concurrency:
+  group: morning
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  pipeline:
+    uses: ./.github/workflows/_pipeline.yml
+    with:
+      job: morning
+      mode: ${{ github.event_name == 'schedule' && 'scheduled' || inputs.mode }}
+    secrets: inherit
